@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using WinCal.Core.Helpers;
 using WinCal.Core.Services;
+using ThemeMode = WinCal.Core.Services.ThemeMode;
 
 namespace WinCal.Views;
 
@@ -256,7 +257,7 @@ public partial class SettingsWindow : Window
 
         if (result != MessageBoxResult.OK) return;
 
-        ThemeComboBox.SelectedIndex = (int)ThemeMode.FollowSystem;
+        ThemeComboBox.SelectedIndex = (int)WinCal.Core.Services.ThemeMode.FollowSystem;
         FontSizeSlider.Value = 0;
         AutoStartupCheckBox.IsChecked = false;
         DataSourceComboBox.SelectedIndex = (int)DataSourceType.SystemCalendar;

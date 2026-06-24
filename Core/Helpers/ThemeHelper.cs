@@ -1,6 +1,7 @@
 using System.Windows;
 using Microsoft.Win32;
 using WinCal.Core.Services;
+using ThemeMode = WinCal.Core.Services.ThemeMode;
 
 namespace WinCal.Core.Helpers;
 

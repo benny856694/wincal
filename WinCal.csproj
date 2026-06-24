@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <!-- 需要安装 Windows 10 SDK 后取消注释以下行以启用真实日历 API -->
     <!-- <UseWinRT>true</UseWinRT> -->
@@ -11,6 +11,7 @@
     <AssemblyName>WinCal</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <ApplicationIcon />
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
