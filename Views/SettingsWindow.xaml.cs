@@ -1,8 +1,7 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using WinCal.Core.Helpers;
 using WinCal.Core.Services;
 using ThemeMode = WinCal.Core.Services.ThemeMode;
@@ -302,7 +301,7 @@ public partial class SettingsWindow : Window
         if (result != MessageBoxResult.OK) return;
 
         LanguageComboBox.SelectedIndex = (int)AppLanguage.FollowSystem;
-        ThemeComboBox.SelectedIndex = (int)ThemeMode.FollowSystem;
+        ThemeComboBox.SelectedIndex = (int)WinCal.Core.Services.ThemeMode.FollowSystem;
         FontSizeSlider.Value = 0;
         AutoStartupCheckBox.IsChecked = false;
         InterceptCalendarCheckBox.IsChecked = true;
