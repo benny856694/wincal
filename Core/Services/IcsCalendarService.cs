@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
+using WinCal.Core.Helpers;
 using WinCal.Core.Models;
 using Ical.Net;
 using Ical.Net.CalendarComponents;
@@ -49,7 +50,7 @@ public class IcsCalendarService : ICalendarService
         _httpClient.DefaultRequestHeaders.Add("User-Agent", "miniCal/1.0 (Calendar Client)");
 
         // 磁盘缓存路径：%LOCALAPPDATA%/WinCal/cache/{url_hash}.ics
-        var cacheDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinCal", "cache");
+        var cacheDir = Path.Combine(AppSettings.AppDataDirectory, "cache");
         Directory.CreateDirectory(cacheDir);
         var urlHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(_icsUrl)))[..16];
         _diskCachePath = Path.Combine(cacheDir, $"{urlHash}.ics");
@@ -124,7 +125,7 @@ public class IcsCalendarService : ICalendarService
         var available = await IsAvailableAsync();
         return new List<CalendarAccountInfo>
         {
-            new("ICS 订阅", _calendarName, "ics-subscription", _color, available)
+            new(LocalizationHelper.GetString("Loc_IcsSubscription"), _calendarName, "ics-subscription", _color, available)
         };
     }
 
@@ -313,7 +314,7 @@ public class IcsCalendarService : ICalendarService
 
         var title = !string.IsNullOrWhiteSpace(icalEvent.Summary)
             ? icalEvent.Summary
-            : "(无标题)";
+            : LocalizationHelper.GetString("Loc_NoTitle");
 
         var location = icalEvent.Location ?? "";
         var description = icalEvent.Description ?? "";

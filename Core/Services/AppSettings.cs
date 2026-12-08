@@ -9,14 +9,20 @@ namespace WinCal.Core.Services;
 /// </summary>
 public class AppSettings
 {
-    private static readonly string SettingsDir = Path.Combine(
+    internal static readonly string AppDataDirectory = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinCal");
+    private static readonly string SettingsPath = Path.Combine(AppDataDirectory, "settings.json");
+    private static readonly string LegacySettingsDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "miniCal");
-    private static readonly string SettingsPath = Path.Combine(SettingsDir, "settings.json");
+    private static readonly string LegacySettingsPath = Path.Combine(LegacySettingsDirectory, "settings.json");
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() }
     };
+
+    // #0 界面语言：跟随系统/English/简体中文
+    public AppLanguage Language { get; set; } = AppLanguage.FollowSystem;
 
     // #1 颜色主题：浅色/深色/跟随系统
     public ThemeMode ThemeMode { get; set; } = ThemeMode.FollowSystem;
@@ -26,6 +32,9 @@ public class AppSettings
 
     // #3 开机自启动
     public bool AutoStartup { get; set; } = false;
+
+    // #12 替换系统任务栏时间弹窗（点击任务栏时间弹出 WinCal，关闭后保留系统原生日历与通知中心）
+    public bool InterceptTaskbarCalendar { get; set; } = true;
 
     // #4 数据源类型
     public DataSourceType DataSource { get; set; } = DataSourceType.SystemCalendar;
@@ -58,9 +67,10 @@ public class AppSettings
     {
         try
         {
-            if (File.Exists(SettingsPath))
+            var path = GetSettingsPathForLoad();
+            if (File.Exists(path))
             {
-                var json = File.ReadAllText(SettingsPath);
+                var json = File.ReadAllText(path);
                 return JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
             }
         }
@@ -78,7 +88,7 @@ public class AppSettings
     {
         try
         {
-            Directory.CreateDirectory(SettingsDir);
+            Directory.CreateDirectory(AppDataDirectory);
             var json = JsonSerializer.Serialize(this, JsonOptions);
             File.WriteAllText(SettingsPath, json);
         }
@@ -87,6 +97,37 @@ public class AppSettings
             System.Diagnostics.Debug.WriteLine($"WinCal: Failed to save settings: {ex}");
         }
     }
+
+    private static string GetSettingsPathForLoad()
+    {
+        if (File.Exists(SettingsPath) || !File.Exists(LegacySettingsPath))
+            return SettingsPath;
+
+        try
+        {
+            Directory.CreateDirectory(AppDataDirectory);
+            File.Copy(LegacySettingsPath, SettingsPath, overwrite: false);
+            File.Delete(LegacySettingsPath);
+
+            if (!Directory.EnumerateFileSystemEntries(LegacySettingsDirectory).Any())
+                Directory.Delete(LegacySettingsDirectory);
+
+            System.Diagnostics.Debug.WriteLine("WinCal: Migrated settings from miniCal to WinCal.");
+            return SettingsPath;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"WinCal: Failed to migrate legacy settings: {ex}");
+            return File.Exists(SettingsPath) ? SettingsPath : LegacySettingsPath;
+        }
+    }
+}
+
+public enum AppLanguage
+{
+    FollowSystem,
+    English,
+    SimplifiedChinese
 }
 
 public enum ThemeMode
